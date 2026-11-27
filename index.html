@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tez iş paketleri</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗂️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --ink:#18212F; --muted:#5A6477; --line:#DCE1E9; --track:#EAEEF3;
+  --accent:#24477F; --accent-ink:#FFFFFF; --accent-bg:#E6ECF7;
+  --late:#B42318; --late-bg:#FCEBE9;
+  --soon:#9A5A06; --soon-bg:#FDF1DE;
+  --ok:#2C7A4B; --ok-bg:#E5F3EA;
+  --done:#6B7586; --done-bg:#ECEFF3;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151D; --surface:#19202B; --ink:#E5E9F0; --muted:#98A2B3; --line:#2A3342; --track:#212937;
+    --accent:#8EA9E4; --accent-ink:#0F1726; --accent-bg:#1F2B44;
+    --late:#F08A7E; --late-bg:#3A1C1A; --soon:#E7B45E; --soon-bg:#382A13;
+    --ok:#7DC69A; --ok-bg:#16301F; --done:#9AA3B2; --done-bg:#232B37;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151D; --surface:#19202B; --ink:#E5E9F0; --muted:#98A2B3; --line:#2A3342; --track:#212937;
+  --accent:#8EA9E4; --accent-ink:#0F1726; --accent-bg:#1F2B44;
+  --late:#F08A7E; --late-bg:#3A1C1A; --soon:#E7B45E; --soon-bg:#382A13;
+  --ok:#7DC69A; --ok-bg:#16301F; --done:#9AA3B2; --done-bg:#232B37;
+  color-scheme: dark;
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+body{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.num{ font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.wrap{ max-width:1200px; margin:0 auto; padding:24px 20px 64px; }
+
+header.top{ display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; justify-content:space-between; margin-bottom:18px; }
+h1{ font-size:1.5rem; line-height:1.2; margin:0; font-weight:700; letter-spacing:-.01em; }
+.sub{ color:var(--muted); margin:2px 0 0; font-size:.9rem; }
+.actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.tabs{ display:inline-flex; border:1px solid var(--line); border-radius:9px; background:var(--surface); padding:3px; }
+.tabs a{ text-decoration:none; padding:6px 14px; border-radius:6px; color:var(--muted); font-weight:500; }
+.tabs a[aria-current="page"]{ background:var(--accent); color:var(--accent-ink); }
+.btn{ border:1px solid var(--line); background:var(--surface); padding:7px 13px; border-radius:8px; cursor:pointer; font-weight:500; }
+.btn:hover{ border-color:var(--muted); }
+.btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.btn.small{ padding:4px 10px; font-size:.85rem; }
+.btn.danger{ color:var(--late); }
+.btn:disabled{ opacity:.5; cursor:default; }
+.notice{ background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--soon); padding:10px 14px; border-radius:6px; margin-bottom:16px; color:var(--muted); }
+
+.signals{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--line); background:var(--surface); border-radius:10px; overflow:hidden; margin-bottom:22px; }
+.sig{ padding:12px 16px; border-right:1px solid var(--line); }
+.sig:last-child{ border-right:0; }
+.sig .n{ font-size:1.7rem; font-weight:600; line-height:1; }
+.sig .l{ color:var(--muted); font-size:.85rem; margin-top:5px; }
+.sig.late .n{ color:var(--late); } .sig.soon .n{ color:var(--soon); }
+@media (max-width:640px){ .signals{ grid-template-columns:repeat(2,minmax(0,1fr)); } .sig:nth-child(2){ border-right:0; } .sig:nth-child(-n+2){ border-bottom:1px solid var(--line); } }
+
+section{ margin-bottom:30px; }
+h2{ font-size:1.1rem; margin:0 0 12px; font-weight:600; }
+h2 .c{ color:var(--muted); font-weight:400; }
+.empty{ padding:20px 16px; color:var(--muted); background:var(--surface); border:1px dashed var(--line); border-radius:10px; }
+
+/* Project cards */
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; align-items:start; }
+@media (max-width:400px){ .grid{ grid-template-columns:1fr; } }
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; }
+.card.has-late{ border-top:3px solid var(--late); }
+.card-h{ padding:14px 16px 10px; }
+.card-h .row{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.card-h h3{ margin:0; font-size:1.05rem; line-height:1.3; }
+.card-h .desc{ color:var(--muted); font-size:.875rem; margin-top:3px; }
+.prog{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:.85rem; color:var(--muted); }
+.bar{ flex:1; height:6px; background:var(--track); border-radius:3px; overflow:hidden; }
+.bar > span{ display:block; height:100%; background:var(--ok); }
+.grp{ padding:4px 0 6px; border-top:1px solid var(--line); }
+.grp-t{ font-size:.8rem; color:var(--muted); font-weight:500; padding:8px 16px 2px; }
+ul.items{ list-style:none; margin:0; padding:0 8px; }
+.item{ display:grid; grid-template-columns:24px 1fr; gap:6px 8px; padding:7px 8px; border-radius:8px; border-left:3px solid transparent; margin:2px 0; }
+.item.late{ background:var(--late-bg); border-left-color:var(--late); }
+.item.soon{ background:var(--soon-bg); border-left-color:var(--soon); }
+.item input[type=checkbox]{ width:17px; height:17px; margin:3px 0 0; accent-color:var(--ok); cursor:pointer; }
+.item input[type=checkbox]:disabled{ cursor:default; }
+.item .t{ background:none; border:0; padding:0; text-align:left; cursor:pointer; font-weight:500; }
+.item .t:hover{ text-decoration:underline; }
+.item.is-done .t{ text-decoration:line-through; color:var(--muted); font-weight:400; }
+.item .m{ grid-column:2; display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:.8rem; }
+.chip{ display:inline-block; padding:1px 8px; border-radius:999px; background:var(--accent-bg); color:var(--accent); font-size:.78rem; font-weight:500; white-space:nowrap; }
+.chip.me{ background:var(--accent); color:var(--accent-ink); }
+.badge{ display:inline-flex; align-items:center; gap:5px; padding:1px 8px; border-radius:999px; font-size:.78rem; font-weight:600; white-space:nowrap; }
+.badge.late{ background:var(--late); color:#fff; } .badge.soon{ background:var(--soon); color:#fff; }
+.badge.ok,.badge.none{ background:var(--track); color:var(--muted); font-weight:500; }
+.badge.done{ background:var(--ok-bg); color:var(--ok); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .badge.late, :root:not([data-theme="light"]) .badge.soon{ color:#140d0b; } }
+:root[data-theme="dark"] .badge.late, :root[data-theme="dark"] .badge.soon{ color:#140d0b; }
+.badge.late::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+@media (prefers-reduced-motion: no-preference){ .badge.late::before{ animation:pulse 1.4s ease-in-out infinite; } @keyframes pulse{ 50%{ opacity:.25; } } }
+details.done-g > summary{ cursor:pointer; list-style:none; font-size:.8rem; color:var(--muted); font-weight:500; padding:8px 16px; }
+details.done-g > summary::-webkit-details-marker{ display:none; }
+details.done-g > summary::before{ content:"▸ "; }
+details.done-g[open] > summary::before{ content:"▾ "; }
+.nothing{ color:var(--muted); font-size:.85rem; padding:6px 16px 8px; }
+
+.qa{ border-top:1px solid var(--line); padding:10px 16px 14px; display:grid; gap:8px; }
+.qa .r{ display:flex; gap:8px; }
+.qa input[type=text]{ flex:1; min-width:0; }
+.qa input, .f input, .f select, .f textarea{ background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:7px 10px; color:var(--ink); }
+.pick{ display:flex; flex-wrap:wrap; gap:6px; }
+.pick button{ border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:2px 10px; font-size:.8rem; cursor:pointer; }
+.pick button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+.finished .card{ opacity:.85; }
+.finished .card-h h3::after{ content:" ✓"; color:var(--ok); }
+
+/* Student view */
+.sv{ display:grid; grid-template-columns:230px 1fr; gap:22px; align-items:start; }
+@media (max-width:760px){ .sv{ grid-template-columns:1fr; } }
+.slist{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:6px; position:sticky; top:calc(12px + env(safe-area-inset-top,0px)); }
+@media (max-width:760px){ .slist{ position:static; display:flex; overflow-x:auto; gap:4px; } .slist a{ white-space:nowrap; } }
+.slist a{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; text-decoration:none; color:var(--ink); }
+.slist a:hover{ background:var(--track); }
+.slist a[aria-current="page"]{ background:var(--accent-bg); color:var(--accent); font-weight:600; }
+.slist .cnt{ display:flex; gap:4px; }
+.dot{ min-width:20px; height:20px; padding:0 6px; border-radius:10px; font-size:.75rem; font-weight:600; display:inline-flex; align-items:center; justify-content:center; }
+.dot.late{ background:var(--late); color:#fff; } .dot.soon{ background:var(--soon); color:#fff; } .dot.open{ background:var(--track); color:var(--muted); }
+.shead{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:16px; }
+.shead h2{ font-size:1.35rem; margin:0; }
+
+/* Dialogs */
+dialog{ border:1px solid var(--line); border-radius:12px; padding:0; width:min(540px, calc(100vw - 24px)); background:var(--surface); color:var(--ink); }
+dialog::backdrop{ background:rgba(10,14,22,.45); }
+.dlg-h{ padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.dlg-h h3{ margin:0; font-size:1.1rem; }
+.dlg-b{ padding:16px 20px; display:grid; gap:14px; max-height:65vh; overflow:auto; }
+.dlg-f{ padding:12px 20px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.f{ display:grid; gap:5px; font-size:.875rem; color:var(--muted); }
+textarea{ min-height:68px; resize:vertical; }
+.row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:480px){ .row2{ grid-template-columns:1fr; } }
+.log{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.log li{ padding:8px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+.log .meta{ color:var(--muted); font-size:.8rem; }
+.picker{ display:grid; gap:4px; }
+.picker button{ text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; }
+.x{ background:none; border:0; font-size:1.3rem; line-height:1; cursor:pointer; color:var(--muted); padding:2px 6px; }
+.check{ display:flex; gap:8px; align-items:center; color:var(--ink); }
+.toast{ position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:8px; font-size:.9rem; z-index:50; max-width:90vw; }
+/* auth + admin additions */
+.auth{ max-width:400px; margin:8vh auto 0; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:26px 24px; display:grid; gap:14px; }
+.auth h2{ font-size:1.25rem; margin:0; }
+.auth p{ margin:0; color:var(--muted); font-size:.9rem; }
+.auth .btn.primary{ width:100%; padding:10px; }
+.linkbtn{ background:none; border:0; padding:0; color:var(--accent); cursor:pointer; text-decoration:underline; font-size:.9rem; }
+.err{ color:var(--late); font-size:.9rem; }
+.ok-msg{ color:var(--ok); font-size:.9rem; }
+.tabs .cnt{ display:inline-block; margin-left:6px; min-width:18px; padding:0 5px; border-radius:9px; background:var(--late); color:#fff; font-size:.72rem; text-align:center; }
+.who-bar{ display:flex; gap:10px; align-items:center; color:var(--muted); font-size:.85rem; }
+.reg{ background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+.reg-row{ display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+.reg-row:last-child{ border-bottom:0; }
+.reg-row .sub{ margin:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Tez iş paketleri</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="actions" id="actions"></div>
+  </header>
+  <div id="notices"></div>
+  <main id="app"></main>
+</div>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://yvighqwtlrifmhxohfrv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sv1VfinGEphPq72W4Ewm4w_ys-W32jX"; // publishable key: safe in public code, data is protected by row-level security
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SITE = location.origin + location.pathname;
+const PROGRAMS = { yl:"Yüksek lisans", dr:"Doktora" };
+const SOON_DAYS = 7;
+
+const S = { session:null, profile:null, isAdmin:false, students:[], projects:[], wps:[], profiles:[], loaded:false, loadError:false,
+  authMode:"login", authMsg:null, recovery:false, routed:false };
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v==null || v===false) continue;
+    if (k==="class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k==="style") el.style.cssText = v;
+    else if (k==="value") el.value = v;
+    else if (k==="checked") el.checked = !!v;
+    else el.setAttribute(k, v===true ? "" : v);
+  }
+  for (const c of kids.flat()){ if (c==null || c===false) continue; el.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return el;
+}
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const today = () => ymd(new Date());
+function diff(a,b){ const pa=a.split("-").map(Number), pb=b.split("-").map(Number); return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000); }
+function fmt(s){ return s ? new Date(s+"T00:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"}) : ""; }
+function fmtTs(iso){ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}); }
+const trCmp = (a,b) => (a||"").localeCompare(b||"","tr");
+const isDone = w => !!w.done;
+const assignees = w => w.assignees || [];
+function dstate(w){
+  if (isDone(w)) return {k:"done", label: w.doneAt ? "Bitti · "+fmt(w.doneAt.slice(0,10)) : "Bitti"};
+  if (!w.due) return {k:"none", label:"Tarih yok"};
+  const d = diff(today(), w.due);
+  if (d<0) return {k:"late", label:fmt(w.due)+" · "+(-d)+" gün gecikti"};
+  if (d===0) return {k:"soon", label:"Bugün teslim"};
+  if (d<=SOON_DAYS) return {k:"soon", label:fmt(w.due)+" · "+d+" gün kaldı"};
+  return {k:"ok", label:fmt(w.due)};
+}
+const byDue = (a,b) => (a.due||"9999").localeCompare(b.due||"9999");
+function toast(msg){ const t=h("div",{class:"toast",role:"status"},msg); document.body.append(t); setTimeout(()=>t.remove(),3200); }
+function dbErr(e){
+  if (!e) return "Bir hata oluştu.";
+  if (e.code==="42501" || /row-level security|not allowed/i.test(e.message||"")) return "Bu işlem için yetkiniz yok.";
+  if (/fetch|network/i.test(e.message||"")) return "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.";
+  return "İşlem başarısız: "+(e.message||"bilinmeyen hata");
+}
+async function run(promise){ const r = await promise; if (r.error){ toast(dbErr(r.error)); return null; } return r; }
+function authErr(e){
+  const m = (e && e.message) || "";
+  if (/Invalid login credentials/i.test(m)) return "E-posta ya da şifre hatalı.";
+  if (/Email not confirmed/i.test(m)) return "E-posta adresinizi henüz onaylamadınız. Gelen kutunuzdaki bağlantıya tıklayın.";
+  if (/already registered|already been registered/i.test(m)) return "Bu e-posta ile zaten bir kayıt var. Giriş yapmayı ya da şifre sıfırlamayı deneyin.";
+  if (/at least|weak|Password should/i.test(m)) return "Şifre çok kısa ya da zayıf. En az 8 karakter kullanın.";
+  if (/rate limit|too many/i.test(m)) return "Kısa sürede çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.";
+  if (/valid email|invalid format/i.test(m)) return "Geçerli bir e-posta adresi girin.";
+  return "İşlem tamamlanamadı: "+m;
+}
+const studentById = id => S.students.find(s=>s.id===id);
+const projectById = id => S.projects.find(p=>p.id===id);
+const studentsSorted = () => [...S.students].sort((a,b)=>trCmp(a.name,b.name));
+const myIds = () => new Set(S.students.filter(s=>s.userId && S.session && s.userId===S.session.user.id).map(s=>s.id));
+function canToggle(w){ if (S.isAdmin) return true; const m=myIds(); return assignees(w).some(a=>m.has(a)); }
+const wpsOfProject = pid => S.wps.filter(w=>w.projectId===pid);
+const isFinished = p => { const l = wpsOfProject(p.id); return l.length>0 && l.every(isDone); };
+const pending = () => S.profiles.filter(p=>p.status==="pending");
+
+/* ---------- data ---------- */
+async function loadAll(){
+  const qs = [sb.from("students").select("*"), sb.from("projects").select("*"), sb.from("work_packages").select("*"), sb.from("wp_assignees").select("*")];
+  if (S.isAdmin) qs.push(sb.from("profiles").select("*").order("created_at"));
+  const res = await Promise.all(qs);
+  if (res.some(r=>r.error)){ S.loadError = true; render(); return; }
+  S.loadError = false;
+  const [st, pr, wp, as, pf] = res.map(r=>r.data);
+  const amap = {}; for (const a of as) (amap[a.wp_id] ||= []).push(a.student_id);
+  S.students = st.map(s=>({id:s.id, name:s.name, program:s.program, topic:s.topic, userId:s.user_id}));
+  S.projects = pr.map(p=>({id:p.id, title:p.title, description:p.description}));
+  S.wps = wp.map(w=>({id:w.id, projectId:w.project_id, title:w.title, due:w.due||"", done:w.done, doneAt:w.done_at, updatedAt:w.updated_at, assignees:amap[w.id]||[]}));
+  S.profiles = pf || [];
+  S.loaded = true;
+  if (!S.routed){ S.routed = true; const mine=[...myIds()][0]; if (!location.hash && !S.isAdmin && mine) location.hash = "ogrenci-"+mine; }
+  render();
+}
+let refreshTimer = null;
+function startRefresh(){
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(()=>{ if (document.visibilityState==="visible" && !document.getElementById("dlg").open) loadAll(); }, 60000);
+}
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && S.profile && S.profile.status==="approved" && !document.getElementById("dlg").open) loadAll(); });
+
+async function onSession(session){
+  S.session = session;
+  if (!session){ S.profile=null; S.isAdmin=false; S.loaded=false; clearInterval(refreshTimer); render(); return; }
+  const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if (error){ S.profile = null; S.loadError = true; render(); return; }
+  S.profile = data;
+  S.isAdmin = !!(data && data.role==="admin" && data.status==="approved");
+  render();
+  if (data && data.status==="approved"){ await loadAll(); startRefresh(); }
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const x = location.hash.slice(1);
+  if (x.startsWith("ogrenci-")) return {view:"ogrenci", id:x.slice(8)};
+  if (x==="ogrenciler") return {view:"ogrenci", id:null};
+  if (x==="kayitlar" && S.isAdmin) return {view:"kayitlar"};
+  return {view:"projeler"};
+}
+window.addEventListener("hashchange", ()=>render());
+
+/* ---------- auth screens ---------- */
+function authView(){
+  const box = h("div",{class:"auth"});
+  const msg = S.authMsg ? h("div",{class:S.authMsg.ok?"ok-msg":"err",role:"status"}, S.authMsg.text) : "";
+  const email = h("input",{type:"email",autocomplete:"email",required:true});
+  const pass = h("input",{type:"password",autocomplete:S.authMode==="signup"?"new-password":"current-password",minlength:"8",required:true});
+  const go = h("button",{class:"btn primary",type:"submit"});
+  const setMode = m => { S.authMode = m; S.authMsg = null; render(); };
+  const form = h("form",{class:"auth",novalidate:true});
+  if (S.recovery){
+    const p1 = h("input",{type:"password",autocomplete:"new-password",minlength:"8"});
+    go.textContent = "Şifreyi kaydet";
+    form.append(h("h2",{},"Yeni şifre belirleyin"), msg, h("label",{class:"f"},"Yeni şifre (en az 8 karakter)",p1), go);
+    form.addEventListener("submit", async e=>{ e.preventDefault();
+      if (p1.value.length<8){ S.authMsg={text:"Şifre en az 8 karakter olmalı."}; return render(); }
+      go.disabled = true; const { error } = await sb.auth.updateUser({ password:p1.value }); go.disabled = false;
+      if (error){ S.authMsg={text:authErr(error)}; return render(); }
+      S.recovery = false; S.authMsg = null; toast("Şifreniz güncellendi"); onSession((await sb.auth.getSession()).data.session);
+    });
+    return form;
+  }
+  if (S.authMode==="signup"){
+    const name = h("input",{type:"text",autocomplete:"name",maxlength:"80"});
+    go.textContent = "Kayıt ol";
+    form.append(h("h2",{},"Kayıt ol"), h("p",{},"Kaydınız danışman onayından sonra etkinleşir."), msg,
+      h("label",{class:"f"},"Ad soyad",name), h("label",{class:"f"},"E-posta",email), h("label",{class:"f"},"Şifre (en az 8 karakter)",pass), go,
+      h("p",{},"Hesabınız var mı? ", h("button",{type:"button",class:"linkbtn",onclick:()=>setMode("login")},"Giriş yapın")));
+    form.addEventListener("submit", async e=>{ e.preventDefault();
+      if (!name.value.trim()){ S.authMsg={text:"Ad soyad girin."}; return render(); }
+      if (pass.value.length<8){ S.authMsg={text:"Şifre en az 8 karakter olmalı."}; return render(); }
+      go.disabled = true;
+      const { data, error } = await sb.auth.signUp({ email:email.value.trim(), password:pass.value, options:{ data:{ full_name:name.value.trim() }, emailRedirectTo:SITE } });
+      go.disabled = false;
+      if (error){ S.authMsg={text:authErr(error)}; return render(); }
+      if (!data.session){ S.authMode="login"; S.authMsg={ok:true, text:"Kayıt alındı. E-postanıza gelen bağlantıyla adresinizi onaylayın; ardından giriş yapabilirsiniz."}; render(); }
+    });
+  } else if (S.authMode==="reset"){
+    go.textContent = "Sıfırlama bağlantısı gönder";
+    form.append(h("h2",{},"Şifre sıfırlama"), h("p",{},"E-posta adresinize yeni şifre belirleme bağlantısı göndereceğiz."), msg,
+      h("label",{class:"f"},"E-posta",email), go,
+      h("p",{}, h("button",{type:"button",class:"linkbtn",onclick:()=>setMode("login")},"Girişe dön")));
+    form.addEventListener("submit", async e=>{ e.preventDefault();
+      go.disabled = true; const { error } = await sb.auth.resetPasswordForEmail(email.value.trim(), { redirectTo:SITE }); go.disabled = false;
+      S.authMsg = error ? {text:authErr(error)} : {ok:true, text:"Bu adresle bir hesap varsa sıfırlama bağlantısı gönderildi."}; render();
+    });
+  } else {
+    go.textContent = "Giriş yap";
+    form.append(h("h2",{},"Giriş yap"), msg, h("label",{class:"f"},"E-posta",email), h("label",{class:"f"},"Şifre",pass), go,
+      h("p",{}, h("button",{type:"button",class:"linkbtn",onclick:()=>setMode("reset")},"Şifremi unuttum")),
+      h("p",{},"Hesabınız yok mu? ", h("button",{type:"button",class:"linkbtn",onclick:()=>setMode("signup")},"Kayıt olun")));
+    form.addEventListener("submit", async e=>{ e.preventDefault();
+      go.disabled = true; const { error } = await sb.auth.signInWithPassword({ email:email.value.trim(), password:pass.value }); go.disabled = false;
+      if (error){ S.authMsg={text:authErr(error)}; render(); } else { S.authMsg = null; }
+    });
+  }
+  return form;
+}
+function statusView(){
+  const p = S.profile;
+  const text = !p ? "Hesap bilgileriniz okunamadı. Sayfayı yenileyip tekrar deneyin."
+    : p.status==="rejected" ? "Kaydınız onaylanmadı. Bir yanlışlık olduğunu düşünüyorsanız danışmanınızla iletişime geçin."
+    : "Kaydınız alındı ve danışman onayını bekliyor. Onaylandığında bu sayfayı yenileyerek devam edebilirsiniz.";
+  return h("div",{class:"auth"}, h("h2",{}, p && p.status==="pending" ? "Onay bekleniyor" : "Erişim yok"), h("p",{},text),
+    h("button",{class:"btn",onclick:()=>onSession(S.session)},"Durumu yenile"),
+    h("button",{class:"linkbtn",onclick:()=>sb.auth.signOut()},"Çıkış yap"));
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app = document.getElementById("app"), actions = document.getElementById("actions"), notices = document.getElementById("notices");
+  notices.replaceChildren(); actions.replaceChildren();
+  const sub = document.getElementById("sub");
+  if (S.recovery || !S.session){ sub.textContent = "Öğrenci projeleri ve iş paketleri"; app.replaceChildren(authView()); return; }
+  if (!S.profile || S.profile.status!=="approved"){ sub.textContent = S.session.user.email; app.replaceChildren(statusView()); return; }
+
+  const r = route();
+  sub.textContent = new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"}) + " · " + (S.profile.full_name || S.session.user.email);
+  const nP = pending().length;
+  actions.append(
+    h("nav",{class:"tabs","aria-label":"Görünüm"},
+      h("a",{href:"#projeler","aria-current":r.view==="projeler"?"page":null},"Projeler"),
+      h("a",{href:"#ogrenciler","aria-current":r.view==="ogrenci"?"page":null},"Öğrenciler"),
+      S.isAdmin ? h("a",{href:"#kayitlar","aria-current":r.view==="kayitlar"?"page":null},"Kayıtlar", nP ? h("span",{class:"cnt",title:nP+" onay bekleyen"},nP) : null) : null),
+    S.isAdmin && r.view==="projeler" ? h("button",{class:"btn primary",onclick:()=>openProject(null)},"Proje ekle") : null,
+    S.isAdmin && r.view==="ogrenci" ? h("button",{class:"btn primary",onclick:()=>openStudent(null)},"Öğrenci ekle") : null,
+    h("button",{class:"btn",onclick:()=>sb.auth.signOut()},"Çıkış"));
+
+  if (S.loadError) notices.append(h("div",{class:"notice"},"Veriler yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin."));
+  if (S.isAdmin && nP && r.view!=="kayitlar") notices.append(h("div",{class:"notice"}, nP+" yeni kayıt onayınızı bekliyor. ", h("a",{href:"#kayitlar"},"Kayıtlara git")));
+  if (!S.isAdmin && S.loaded && !myIds().size) notices.append(h("div",{class:"notice"},"Hesabınız henüz bir öğrenci kaydıyla eşleştirilmedi. İşleri görebilirsiniz; işaretleme yapabilmek için danışmanınızın eşleştirmesi gerekiyor."));
+  if (!S.loaded){ app.replaceChildren(h("p",{class:"sub"},"Veriler yükleniyor…")); return; }
+  app.replaceChildren(...(r.view==="ogrenci" ? renderStudents(r.id) : r.view==="kayitlar" ? renderRegistrations() : renderProjects()));
+}
+
+function signals(list){
+  const open = list.filter(w=>!isDone(w));
+  const sig = (cls,n,l)=>h("div",{class:"sig "+cls},h("div",{class:"n num"},n),h("div",{class:"l"},l));
+  return h("div",{class:"signals"},
+    sig("late", open.filter(w=>dstate(w).k==="late").length, "gecikmiş iş"),
+    sig("soon", open.filter(w=>dstate(w).k==="soon").length, SOON_DAYS+" gün içinde teslim"),
+    sig("", open.length, "açık iş"),
+    sig("", list.length-open.length, "tamamlanan iş"));
+}
+function chips(w, highlight){ return assignees(w).map(id=>{ const s=studentById(id); return s ? h("span",{class:"chip"+(highlight&&highlight.has(id)?" me":"")}, s.name) : null; }); }
+
+async function toggleDone(w, val){
+  const r = await run(sb.rpc("set_wp_done", { p_wp:w.id, p_done:val }));
+  if (r) toast(val ? "İş tamamlandı" : "İş yeniden açıldı");
+  loadAll();
+}
+function itemRow(w, opts={}){
+  const st = dstate(w); const done = isDone(w);
+  const cb = h("input",{type:"checkbox", checked:done, disabled:!canToggle(w), "aria-label":(done?"Yeniden aç: ":"Tamamlandı: ")+w.title});
+  cb.addEventListener("change", ()=>{ cb.disabled = true; toggleDone(w, cb.checked); });
+  const meta = [];
+  if (!opts.hideChips) meta.push(...chips(w, myIds()));
+  else if (opts.others){ const o = assignees(w).filter(a=>a!==opts.others).map(studentById).filter(Boolean); if (o.length) meta.push(h("span",{style:"color:var(--muted)"},"Birlikte: "+o.map(s=>s.name).join(", "))); }
+  meta.push(h("span",{class:"badge "+st.k}, st.label));
+  return h("li",{class:"item "+(done?"is-done":st.k)}, cb, h("button",{class:"t", onclick:()=>openWp(w.id)}, w.title), h("div",{class:"m"}, meta));
+}
+function assigneePicker(selected){
+  const box = h("div",{class:"pick"});
+  const draw = () => { box.replaceChildren(...studentsSorted().map(s=>{
+    const on = selected.has(s.id);
+    return h("button",{type:"button","aria-pressed":on?"true":"false", onclick:()=>{ on?selected.delete(s.id):selected.add(s.id); draw(); }}, s.name);
+  })); if (!S.students.length) box.append(h("span",{class:"sub"},"Önce öğrenci ekleyin.")); };
+  draw(); return box;
+}
+
+/* ---- Projects view ---- */
+function renderProjects(){
+  if (!S.projects.length) return [h("div",{class:"empty"},
+    S.isAdmin ? [h("p",{style:"margin:0 0 12px"},"Henüz proje yok. Bir proje ekleyin, ardından kartın altından iş paketlerini tanımlayıp öğrencilere atayın."),
+                 h("button",{class:"btn primary",onclick:()=>openProject(null)},"Proje ekle")]
+              : "Danışmanınız henüz proje eklemedi.")];
+  const all = [...S.projects].sort((a,b)=>trCmp(a.title,b.title));
+  const active = all.filter(p=>!isFinished(p)), finished = all.filter(isFinished);
+  const earliest = p => wpsOfProject(p.id).filter(w=>!isDone(w)&&w.due).map(w=>w.due).sort()[0] || "9999";
+  active.sort((a,b)=>earliest(a).localeCompare(earliest(b)) || trCmp(a.title,b.title));
+  const out = [signals(S.wps), h("section",{}, h("h2",{},"Devam eden projeler ", h("span",{class:"c"},"("+active.length+")")),
+    active.length ? h("div",{class:"grid"}, active.map(p=>projectCard(p))) : h("div",{class:"empty"},"Devam eden proje yok."))];
+  if (finished.length) out.push(h("section",{class:"finished"}, h("h2",{},"Bitmiş projeler ", h("span",{class:"c"},"("+finished.length+")")),
+    h("div",{class:"grid"}, finished.map(p=>projectCard(p,{collapsed:true})))));
+  return out;
+}
+function projectCard(p, opts={}){
+  const list = wpsOfProject(p.id);
+  const todo = list.filter(w=>!isDone(w)).sort(byDue);
+  const done = list.filter(isDone).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
+  const lateN = todo.filter(w=>dstate(w).k==="late").length;
+  const pct = list.length ? Math.round(done.length/list.length*100) : 0;
+  const people = [...new Set(list.flatMap(assignees))].map(studentById).filter(Boolean);
+  const head = h("div",{class:"card-h"},
+    h("div",{class:"row"}, h("h3",{}, p.title), S.isAdmin ? h("button",{class:"btn small",onclick:()=>openProject(p.id)},"Düzenle") : null),
+    p.description ? h("div",{class:"desc"}, p.description) : null,
+    h("div",{class:"prog"}, h("div",{class:"bar"}, h("span",{style:"width:"+pct+"%"})), h("span",{class:"num"}, done.length+"/"+list.length+" iş"),
+      lateN ? h("span",{class:"badge late"}, lateN+" gecikmiş") : null),
+    people.length ? h("div",{class:"desc",style:"margin-top:6px"}, "Ekip: "+people.map(s=>s.name).join(", ")) : null);
+  const todoG = opts.collapsed ? null : h("div",{class:"grp"}, h("div",{class:"grp-t"},"Yapılacaklar ("+todo.length+")"),
+    todo.length ? h("ul",{class:"items"}, todo.map(w=>itemRow(w))) : h("div",{class:"nothing"}, list.length ? "Açık iş kalmadı." : "Henüz iş paketi yok."));
+  const doneG = done.length ? h("details",{class:"grp done-g"}, h("summary",{},"Tamamlananlar ("+done.length+")"), h("ul",{class:"items"}, done.map(w=>itemRow(w)))) : null;
+  return h("article",{class:"card"+(lateN?" has-late":"")}, head, todoG, doneG, S.isAdmin ? quickAdd(p.id) : null);
+}
+async function createWp(pid, title, due, sel){
+  const r = await run(sb.from("work_packages").insert({ project_id:pid, title, due:due||null }).select("id").single());
+  if (!r) return false;
+  const id = r.data.id;
+  if (sel.size && !(await run(sb.from("wp_assignees").insert([...sel].map(s=>({wp_id:id, student_id:s})))))) return false;
+  await sb.from("wp_log").insert({ wp_id:id, body:"İş paketi oluşturuldu" });
+  return true;
+}
+function quickAdd(pid){
+  const sel = new Set();
+  const title = h("input",{type:"text",placeholder:"Yeni iş paketi",maxlength:"140","aria-label":"Yeni iş paketi adı"});
+  const due = h("input",{type:"date","aria-label":"Teslim tarihi"});
+  const pickWrap = h("div",{hidden:true}, h("div",{class:"sub",style:"margin:0 0 4px;font-size:.8rem"},"Sorumlular"), assigneePicker(sel));
+  title.addEventListener("focus", ()=>{ pickWrap.hidden = false; });
+  const add = h("button",{class:"btn small primary",type:"button"},"Ekle");
+  const submit = async ()=>{
+    const t = title.value.trim(); if (!t){ title.focus(); return; }
+    add.disabled = true;
+    const ok = await createWp(pid, t, due.value, sel);
+    add.disabled = false;
+    if (ok){ toast(sel.size ? "İş eklendi ve atandı" : "İş eklendi"); loadAll(); }
+  };
+  add.addEventListener("click", submit);
+  title.addEventListener("keydown", e=>{ if (e.key==="Enter") submit(); });
+  return h("div",{class:"qa"}, h("div",{class:"r"}, title, due, add), pickWrap);
+}
+
+/* ---- Students view ---- */
+function renderStudents(id){
+  const studs = studentsSorted();
+  if (!studs.length) return [h("div",{class:"empty"},
+    S.isAdmin ? [h("p",{style:"margin:0 0 12px"},"Henüz öğrenci yok. Kayıtlar sekmesinden gelen başvuruları onaylayarak ya da buradan elle ekleyebilirsiniz."), h("button",{class:"btn primary",onclick:()=>openStudent(null)},"Öğrenci ekle")]
+              : "Danışmanınız henüz öğrenci eklemedi.")];
+  let sid = id && studentById(id) ? id : ([...myIds()][0] || studs[0].id);
+  const nav = h("nav",{class:"slist","aria-label":"Öğrenciler"}, studs.map(s=>{
+    const open = S.wps.filter(w=>!isDone(w) && assignees(w).includes(s.id));
+    const late = open.filter(w=>dstate(w).k==="late").length, soon = open.filter(w=>dstate(w).k==="soon").length;
+    return h("a",{href:"#ogrenci-"+s.id,"aria-current":s.id===sid?"page":null}, h("span",{}, s.name),
+      h("span",{class:"cnt"},
+        late ? h("span",{class:"dot late",title:late+" gecikmiş"}, late) : null,
+        soon ? h("span",{class:"dot soon",title:soon+" yaklaşan"}, soon) : null,
+        !late && !soon ? h("span",{class:"dot open",title:open.length+" açık iş"}, open.length) : null));
+  }));
+  return [h("div",{class:"sv"}, nav, studentPanel(studentById(sid)))];
+}
+function studentPanel(s){
+  const mine = S.wps.filter(w=>assignees(w).includes(s.id));
+  const open = mine.filter(w=>!isDone(w)), done = mine.filter(isDone).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
+  const isMe = myIds().has(s.id);
+  const meta = [PROGRAMS[s.program]||"", s.topic||""].filter(Boolean).join(" · ");
+  const head = h("div",{class:"shead"},
+    h("div",{}, h("h2",{}, s.name, isMe ? h("span",{style:"font-weight:400;color:var(--muted);font-size:1rem"}," (siz)") : null), meta ? h("div",{class:"sub"}, meta) : null),
+    S.isAdmin ? h("button",{class:"btn small",onclick:()=>openStudent(s.id)},"Öğrenciyi düzenle") : null);
+  const groups = new Map();
+  for (const w of open.sort(byDue)){ if (!groups.has(w.projectId)) groups.set(w.projectId, []); groups.get(w.projectId).push(w); }
+  const cards = [...groups.entries()].map(([pid, ws])=>{
+    const p = projectById(pid) || {title:"Proje"};
+    const lateN = ws.filter(w=>dstate(w).k==="late").length;
+    const allP = wpsOfProject(pid), pdone = allP.filter(isDone).length, pct = allP.length ? Math.round(pdone/allP.length*100) : 0;
+    return h("article",{class:"card"+(lateN?" has-late":"")},
+      h("div",{class:"card-h"}, h("h3",{}, p.title),
+        h("div",{class:"prog"}, h("div",{class:"bar"}, h("span",{style:"width:"+pct+"%"})), h("span",{class:"num"},"Proje: "+pdone+"/"+allP.length+" iş"))),
+      h("div",{class:"grp"}, h("div",{class:"grp-t"}, "Sorumlu olduğu işler ("+ws.length+")"),
+        h("ul",{class:"items"}, ws.map(w=>itemRow(w,{hideChips:true, others:s.id})))));
+  });
+  const out = [head, signals(mine),
+    h("section",{}, h("h2",{},"Açık işler ", h("span",{class:"c"},"("+open.length+")")),
+      cards.length ? h("div",{class:"grid"}, cards) : h("div",{class:"empty"}, mine.length ? "Açık işi kalmadı." : "Henüz bir işe atanmamış."))];
+  if (done.length){
+    const byP = new Map(); for (const w of done){ if(!byP.has(w.projectId)) byP.set(w.projectId,[]); byP.get(w.projectId).push(w); }
+    out.push(h("section",{}, h("details",{class:"card done-g"},
+      h("summary",{style:"font-size:1rem;color:var(--ink);font-weight:600;padding:12px 16px"},"Bitirdiği işler ("+done.length+")"),
+      [...byP.entries()].map(([pid,ws])=>h("div",{class:"grp"}, h("div",{class:"grp-t"}, (projectById(pid)||{title:"Proje"}).title),
+        h("ul",{class:"items"}, ws.map(w=>itemRow(w,{hideChips:true, others:s.id}))))))));
+  }
+  return h("div",{}, out);
+}
+
+/* ---- Registrations (admin) ---- */
+function renderRegistrations(){
+  const pend = pending(), others = S.profiles.filter(p=>p.status!=="pending" && p.id!==S.session.user.id);
+  const linkedName = pid => { const s = S.students.find(x=>x.userId===pid); return s ? s.name : null; };
+  const out = [h("section",{}, h("h2",{},"Onay bekleyen kayıtlar ", h("span",{class:"c"},"("+pend.length+")")),
+    pend.length ? h("div",{class:"reg"}, pend.map(p=>h("div",{class:"reg-row"},
+      h("div",{}, h("strong",{}, p.full_name || "(ad girilmemiş)"), h("p",{class:"sub"}, p.email+" · "+fmtTs(p.created_at))),
+      h("div",{class:"actions"},
+        h("button",{class:"btn small danger",onclick:()=>reject(p)},"Reddet"),
+        h("button",{class:"btn small primary",onclick:()=>openApprove(p)},"Onayla")))))
+    : h("div",{class:"empty"},"Bekleyen kayıt yok. Öğrenciler sitenin adresinden kayıt olduğunda burada görünür."))];
+  if (others.length) out.push(h("section",{}, h("h2",{},"Diğer hesaplar"),
+    h("div",{class:"reg"}, others.map(p=>h("div",{class:"reg-row"},
+      h("div",{}, h("strong",{}, p.full_name || p.email), h("p",{class:"sub"}, p.email + " · " + (p.status==="approved" ? (linkedName(p.id) ? "Eşleşti: "+linkedName(p.id) : "Onaylı, eşleşmemiş") : "Reddedildi"))),
+      h("div",{class:"actions"},
+        p.status==="approved" ? h("button",{class:"btn small danger",onclick:()=>reject(p)},"Erişimi kaldır")
+                              : h("button",{class:"btn small",onclick:()=>openApprove(p)},"Onayla")))))));
+  return out;
+}
+async function reject(p){
+  if (!confirm((p.full_name||p.email)+" hesabının erişimi kapatılsın mı?")) return;
+  const s = S.students.find(x=>x.userId===p.id);
+  if (s && !(await run(sb.from("students").update({user_id:null}).eq("id", s.id)))) return;
+  if (await run(sb.from("profiles").update({status:"rejected"}).eq("id", p.id))){ toast("Erişim kapatıldı"); loadAll(); }
+}
+function openApprove(p){
+  const free = studentsSorted().filter(s=>!s.userId);
+  const sel = h("select",{}, h("option",{value:"_new"},"Yeni öğrenci kaydı oluştur"), free.map(s=>h("option",{value:s.id},"Mevcut kayıtla eşleştir: "+s.name)));
+  const exact = free.find(s=>trCmp(s.name.trim(), (p.full_name||"").trim())===0); if (exact) sel.value = exact.id;
+  const program = h("select",{}, Object.entries(PROGRAMS).map(([k,v])=>h("option",{value:k},v)));
+  const progWrap = h("label",{class:"f"},"Program",program);
+  const sync = ()=>{ progWrap.hidden = sel.value!=="_new"; }; sel.addEventListener("change", sync); sync();
+  const ok = h("button",{class:"btn primary"},"Onayla");
+  ok.addEventListener("click", async ()=>{
+    ok.disabled = true;
+    let sid = sel.value;
+    if (sid==="_new"){
+      const r = await run(sb.from("students").insert({ name:p.full_name||p.email, program:program.value, user_id:p.id }).select("id").single());
+      if (!r){ ok.disabled=false; return; }
+    } else if (!(await run(sb.from("students").update({ user_id:p.id }).eq("id", sid)))){ ok.disabled=false; return; }
+    if (await run(sb.from("profiles").update({ status:"approved" }).eq("id", p.id))){ toast("Kayıt onaylandı"); document.getElementById("dlg").close(); loadAll(); }
+    ok.disabled = false;
+  });
+  showDlg("Kaydı onayla", (p.full_name||"")+" · "+p.email,
+    [h("label",{class:"f"},"Öğrenci kaydı",sel), progWrap,
+     h("p",{class:"sub",style:"margin:0"},"Onaydan sonra öğrenci, kendisine atanan işleri görüp tamamlandı olarak işaretleyebilir.")],
+    null, [h("button",{class:"btn",onclick:()=>document.getElementById("dlg").close()},"Vazgeç"), ok]);
+}
+
+/* ---------- dialogs ---------- */
+function showDlg(titleText, subText, bodyKids, footLeft, footRight){
+  const dlg = document.getElementById("dlg");
+  dlg.replaceChildren(
+    h("div",{class:"dlg-h"}, h("div",{}, h("h3",{}, titleText), subText ? h("div",{class:"sub"}, subText) : null),
+      h("button",{class:"x","aria-label":"Kapat",onclick:()=>dlg.close()},"×")),
+    h("div",{class:"dlg-b"}, bodyKids),
+    h("div",{class:"dlg-f"}, h("div",{}, footLeft), h("div",{class:"actions"}, footRight)));
+  if (!dlg.open) dlg.showModal();
+  return dlg;
+}
+function openWp(id){
+  const w = S.wps.find(x=>x.id===id); if (!w) return;
+  const dlg = document.getElementById("dlg");
+  const full = S.isAdmin, toggle = canToggle(w);
+  const title = h("input",{type:"text",value:w.title,maxlength:"140",disabled:!full});
+  const due = h("input",{type:"date",value:w.due||"",disabled:!full});
+  const proj = h("select",{disabled:!full}, [...S.projects].sort((a,b)=>trCmp(a.title,b.title)).map(p=>h("option",{value:p.id, selected:p.id===w.projectId?true:null}, p.title)));
+  const sel = new Set(assignees(w));
+  const done = h("input",{type:"checkbox",checked:isDone(w),disabled:!toggle});
+  const note = h("textarea",{placeholder:"Kısa not: ne yapıldı, ne engel oldu?",maxlength:"1000"});
+  const logBox = h("div",{}, h("p",{class:"sub",style:"margin:0"},"Geçmiş yükleniyor…"));
+  sb.from("wp_log").select("*").eq("wp_id", w.id).order("at",{ascending:false}).limit(60).then(({data,error})=>{
+    if (error){ logBox.replaceChildren(h("p",{class:"sub",style:"margin:0"},"Geçmiş yüklenemedi.")); return; }
+    logBox.replaceChildren(data.length ? h("ul",{class:"log"}, data.map(l=>h("li",{}, h("div",{class:"meta"}, fmtTs(l.at)," · ",l.author_name||"Bir kullanıcı"), h("div",{},l.body))))
+                                       : h("p",{class:"sub",style:"margin:0"},"Henüz kayıt yok."));
+  });
+  const p = projectById(w.projectId), st = dstate(w);
+  const body = [
+    h("label",{class:"f"},"İş paketi",title),
+    h("div",{class:"row2"}, h("label",{class:"f"},"Teslim tarihi",due), h("label",{class:"f"},"Proje",proj)),
+    h("div",{class:"f"},"Sorumlular", full ? assigneePicker(sel) : h("div",{class:"pick"}, chips(w))),
+    h("label",{class:"check"}, done, "Tamamlandı"),
+    toggle ? h("label",{class:"f"},"Gelişim notu (isteğe bağlı)",note) : null,
+    h("div",{}, h("div",{class:"f",style:"margin-bottom:6px"},"Geçmiş"), logBox)];
+  const save = h("button",{class:"btn primary"},"Kaydet");
+  save.addEventListener("click", async ()=>{
+    save.disabled = true;
+    const n = note.value.trim(); const notes = [];
+    try {
+      if (full){
+        const t = title.value.trim(); if (!t){ title.focus(); toast("İşe bir ad verin."); return; }
+        const patch = {};
+        if (t!==w.title) patch.title = t;
+        if ((due.value||"")!==(w.due||"")){ patch.due = due.value||null; notes.push("Teslim tarihi: "+(due.value?fmt(due.value):"kaldırıldı")); }
+        if (proj.value!==w.projectId) patch.project_id = proj.value;
+        if (Object.keys(patch).length){ patch.updated_at = new Date().toISOString(); if (!(await run(sb.from("work_packages").update(patch).eq("id", w.id)))) return; }
+        const before = new Set(assignees(w));
+        const add = [...sel].filter(x=>!before.has(x)), rem = [...before].filter(x=>!sel.has(x));
+        if (rem.length && !(await run(sb.from("wp_assignees").delete().eq("wp_id", w.id).in("student_id", rem)))) return;
+        if (add.length && !(await run(sb.from("wp_assignees").insert(add.map(s=>({wp_id:w.id, student_id:s})))))) return;
+        if (add.length || rem.length) notes.push("Sorumlular güncellendi");
+      }
+      if (toggle && done.checked!==isDone(w)){
+        if (!(await run(sb.rpc("set_wp_done", { p_wp:w.id, p_done:done.checked, p_note:[...notes, n].filter(Boolean).join(" · ") || null })))) return;
+      } else if (notes.length || n){
+        if (!(await run(sb.from("wp_log").insert({ wp_id:w.id, body:[...notes, n].filter(Boolean).join(" · ") })))) return;
+      }
+      toast("Kaydedildi"); dlg.close(); loadAll();
+    } finally { save.disabled = false; }
+  });
+  showDlg(w.title, [p ? p.title : "", " · ", h("span",{class:"badge "+st.k}, st.label)], body,
+    full ? h("button",{class:"btn danger",onclick:async()=>{
+      if (!confirm("“"+w.title+"” işi ve geçmişi silinsin mi? Bu işlem geri alınamaz.")) return;
+      if (await run(sb.from("work_packages").delete().eq("id", w.id))){ toast("İş silindi"); dlg.close(); loadAll(); }
+    }},"İşi sil") : null,
+    [h("button",{class:"btn",onclick:()=>dlg.close()}, (full||toggle)?"Vazgeç":"Kapat"), (full||toggle) ? save : null]);
+}
+function openProject(id){
+  const p = id ? projectById(id) : {title:"", description:""}; if (!p) return;
+  const dlg = document.getElementById("dlg");
+  const title = h("input",{type:"text",value:p.title,maxlength:"120"});
+  const desc = h("textarea",{maxlength:"400",placeholder:"İsteğe bağlı kısa açıklama"}); desc.value = p.description||"";
+  const save = h("button",{class:"btn primary"}, id ? "Kaydet" : "Projeyi ekle");
+  save.addEventListener("click", async ()=>{
+    const t = title.value.trim(); if (!t){ title.focus(); toast("Projeye bir ad verin."); return; }
+    save.disabled = true;
+    const data = { title:t, description:desc.value.trim() };
+    const r = id ? await run(sb.from("projects").update(data).eq("id", id)) : await run(sb.from("projects").insert(data));
+    save.disabled = false;
+    if (r){ toast(id?"Kaydedildi":"Proje eklendi"); dlg.close(); loadAll(); }
+  });
+  showDlg(id ? "Projeyi düzenle" : "Yeni proje", null,
+    [h("label",{class:"f"},"Proje adı",title), h("label",{class:"f"},"Açıklama",desc),
+     !id ? h("p",{class:"sub",style:"margin:0"},"İş paketlerini proje kartının altından ekleyip öğrencilere atayabilirsiniz. Bütün işleri tamamlanan proje kendiliğinden “Bitmiş projeler” grubuna geçer.") : null],
+    id ? h("button",{class:"btn danger",onclick:async()=>{
+      const n = wpsOfProject(id).length;
+      if (!confirm("“"+p.title+"” projesi ve "+n+" iş paketi silinsin mi? Bu işlem geri alınamaz.")) return;
+      if (await run(sb.from("projects").delete().eq("id", id))){ toast("Proje silindi"); dlg.close(); loadAll(); }
+    }},"Projeyi sil") : null,
+    [h("button",{class:"btn",onclick:()=>dlg.close()},"Vazgeç"), save]);
+  title.focus();
+}
+function openStudent(id){
+  const s = id ? studentById(id) : { name:"", program:"yl", topic:"", userId:null }; if (!s) return;
+  const dlg = document.getElementById("dlg");
+  const name = h("input",{type:"text",value:s.name,maxlength:"80"});
+  const program = h("select",{}, Object.entries(PROGRAMS).map(([k,v])=>h("option",{value:k,selected:k===s.program?true:null},v)));
+  const topic = h("input",{type:"text",value:s.topic||"",maxlength:"160",placeholder:"Kısa tez konusu"});
+  const linkedIds = new Set(S.students.filter(x=>x.userId && x.id!==id).map(x=>x.userId));
+  const acct = h("select",{}, h("option",{value:""},"— Eşleşmiş hesap yok —"),
+    S.profiles.filter(p=>p.status==="approved" && p.role!=="admin" && !linkedIds.has(p.id)).map(p=>h("option",{value:p.id,selected:p.id===s.userId?true:null},(p.full_name||"")+" · "+p.email)));
+  const save = h("button",{class:"btn primary"}, id ? "Kaydet" : "Öğrenciyi ekle");
+  save.addEventListener("click", async ()=>{
+    const nm = name.value.trim(); if (!nm){ name.focus(); toast("Öğrencinin adını girin."); return; }
+    save.disabled = true;
+    const data = { name:nm, program:program.value, topic:topic.value.trim(), user_id:acct.value||null };
+    const r = id ? await run(sb.from("students").update(data).eq("id", id)) : await run(sb.from("students").insert(data));
+    save.disabled = false;
+    if (r){ toast(id?"Kaydedildi":"Öğrenci eklendi"); dlg.close(); loadAll(); }
+  });
+  showDlg(id ? "Öğrenciyi düzenle" : "Öğrenci ekle", null,
+    [h("label",{class:"f"},"Ad soyad",name),
+     h("div",{class:"row2"}, h("label",{class:"f"},"Program",program), h("label",{class:"f"},"Tez konusu",topic)),
+     h("label",{class:"f"},"Sitedeki hesabı (öğrencinin kendi işlerini işaretleyebilmesi için)",acct)],
+    id ? h("button",{class:"btn danger",onclick:async()=>{
+      if (!confirm(s.name+" silinsin mi? Atandığı işlerden sorumlu olarak çıkarılacak; işler silinmez.")) return;
+      if (await run(sb.from("students").delete().eq("id", id))){ toast("Öğrenci silindi"); dlg.close(); location.hash = "ogrenciler"; loadAll(); }
+    }},"Öğrenciyi sil") : null,
+    [h("button",{class:"btn",onclick:()=>dlg.close()},"Vazgeç"), save]);
+}
+
+/* ---------- boot ---------- */
+render();
+sb.auth.onAuthStateChange((event, session)=>{
+  if (event==="PASSWORD_RECOVERY"){ S.recovery = true; S.session = session; render(); return; }
+  if (event==="SIGNED_IN" || event==="SIGNED_OUT" || event==="INITIAL_SESSION" || event==="USER_UPDATED"){
+    if (S.recovery) return;
+    // defer: calling supabase inside this callback can deadlock the auth lock
+    setTimeout(()=>{ if (event==="SIGNED_IN" && S.session && session && S.session.user.id===session.user.id && S.profile) { S.session = session; return; } onSession(session); }, 0);
+  }
+});
+
+</script>
+</body>
+</html>
