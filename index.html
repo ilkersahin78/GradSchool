@@ -111,9 +111,10 @@ details.done-g > summary::before{ content:"▸ "; }
 details.done-g[open] > summary::before{ content:"▾ "; }
 .nothing{ color:var(--muted); font-size:.85rem; padding:6px 16px 8px; }
 
-.qa{ border-top:1px solid var(--line); padding:10px 16px 14px; display:grid; gap:8px; }
-.qa .r{ display:flex; gap:8px; }
-.qa input[type=text]{ flex:1; min-width:0; }
+.qa{ border-top:1px solid var(--line); padding:12px 16px 16px; display:grid; gap:10px; }
+.qa .r{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.qa input{ width:100%; min-width:0; }
+.qa .add{ width:100%; padding:10px; font-size:.95rem; }
 .qa input, .f input, .f select, .f textarea{ background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:7px 10px; color:var(--ink); }
 .pick{ display:flex; flex-wrap:wrap; gap:6px; }
 .pick button{ border:1px solid var(--line); background:var(--bg); border-radius:999px; padding:2px 10px; font-size:.8rem; cursor:pointer; }
@@ -380,14 +381,14 @@ function render(){
   const r = route();
   sub.textContent = new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"}) + " · " + (S.profile.full_name || S.session.user.email);
   const nP = pending().length;
-  actions.append(
+  actions.append(...[
     h("nav",{class:"tabs","aria-label":"Görünüm"},
       h("a",{href:"#projeler","aria-current":r.view==="projeler"?"page":null},"Projeler"),
       h("a",{href:"#ogrenciler","aria-current":r.view==="ogrenci"?"page":null},"Öğrenciler"),
       S.isAdmin ? h("a",{href:"#kayitlar","aria-current":r.view==="kayitlar"?"page":null},"Kayıtlar", nP ? h("span",{class:"cnt",title:nP+" onay bekleyen"},nP) : null) : null),
     S.isAdmin && r.view==="projeler" ? h("button",{class:"btn primary",onclick:()=>openProject(null)},"Proje ekle") : null,
     S.isAdmin && r.view==="ogrenci" ? h("button",{class:"btn primary",onclick:()=>openStudent(null)},"Öğrenci ekle") : null,
-    h("button",{class:"btn",onclick:()=>sb.auth.signOut()},"Çıkış"));
+    h("button",{class:"btn",onclick:()=>sb.auth.signOut()},"Çıkış")].filter(Boolean));
 
   if (S.loadError) notices.append(h("div",{class:"notice"},"Veriler yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin."));
   if (S.isAdmin && nP && r.view!=="kayitlar") notices.append(h("div",{class:"notice"}, nP+" yeni kayıt onayınızı bekliyor. ", h("a",{href:"#kayitlar"},"Kayıtlara git")));
@@ -479,7 +480,7 @@ function quickAdd(pid){
   const due = h("input",{type:"date","aria-label":"Teslim tarihi"});
   const pickWrap = h("div",{hidden:true}, h("div",{class:"sub",style:"margin:0 0 4px;font-size:.8rem"},"Sorumlular"), assigneePicker(sel));
   title.addEventListener("focus", ()=>{ pickWrap.hidden = false; });
-  const add = h("button",{class:"btn small primary",type:"button"},"Ekle");
+  const add = h("button",{class:"btn primary add",type:"button"},"İş paketi ekle");
   const submit = async ()=>{
     const t = title.value.trim(); if (!t){ title.focus(); return; }
     add.disabled = true;
@@ -489,7 +490,7 @@ function quickAdd(pid){
   };
   add.addEventListener("click", submit);
   title.addEventListener("keydown", e=>{ if (e.key==="Enter") submit(); });
-  return h("div",{class:"qa"}, h("div",{class:"r"}, title, due, add), pickWrap);
+  return h("div",{class:"qa"}, h("div",{class:"r"}, title, due), pickWrap, add);
 }
 
 /* ---- Students view ---- */
