@@ -442,7 +442,7 @@ function renderProjects(){
   const active = all.filter(p=>!isFinished(p)), finished = all.filter(isFinished);
   const earliest = p => wpsOfProject(p.id).filter(w=>!isDone(w)&&w.due).map(w=>w.due).sort()[0] || "9999";
   active.sort((a,b)=>earliest(a).localeCompare(earliest(b)) || trCmp(a.title,b.title));
-  const out = [signals(S.wps), h("section",{}, h("h2",{},"Devam eden projeler ", h("span",{class:"c"},"("+active.length+")")),
+  const out = [signals(S.wps), h("section",{}, h("h2",{},"Ongoing Projects ", h("span",{class:"c"},"("+active.length+")")),
     active.length ? h("div",{class:"grid"}, active.map(p=>projectCard(p))) : h("div",{class:"empty"},"Devam eden proje yok."))];
   if (finished.length) out.push(h("section",{class:"finished"}, h("h2",{},"Bitmiş projeler ", h("span",{class:"c"},"("+finished.length+")")),
     h("div",{class:"grid"}, finished.map(p=>projectCard(p,{collapsed:true})))));
