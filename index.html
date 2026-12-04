@@ -480,7 +480,7 @@ function quickAdd(pid){
   const due = h("input",{type:"date","aria-label":"Teslim tarihi"});
   const pickWrap = h("div",{hidden:true}, h("div",{class:"sub",style:"margin:0 0 4px;font-size:.8rem"},"Sorumlular"), assigneePicker(sel));
   title.addEventListener("focus", ()=>{ pickWrap.hidden = false; });
-  const add = h("button",{class:"btn primary add",type:"button"},"İş paketi ekle");
+  const add = h("button",{class:"btn primary add",type:"button"},"Add Work Package");
   const submit = async ()=>{
     const t = title.value.trim(); if (!t){ title.focus(); return; }
     add.disabled = true;
