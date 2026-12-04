@@ -461,8 +461,8 @@ function projectCard(p, opts={}){
     h("div",{class:"prog"}, h("div",{class:"bar"}, h("span",{style:"width:"+pct+"%"})), h("span",{class:"num"}, done.length+"/"+list.length+" iş"),
       lateN ? h("span",{class:"badge late"}, lateN+" gecikmiş") : null),
     people.length ? h("div",{class:"desc",style:"margin-top:6px"}, "Ekip: "+people.map(s=>s.name).join(", ")) : null);
-  const todoG = opts.collapsed ? null : h("div",{class:"grp"}, h("div",{class:"grp-t"},"Yapılacaklar ("+todo.length+")"),
-    todo.length ? h("ul",{class:"items"}, todo.map(w=>itemRow(w))) : h("div",{class:"nothing"}, list.length ? "Açık iş kalmadı." : "Henüz iş paketi yok."));
+  const todoG = opts.collapsed ? null : h("div",{class:"grp"}, h("div",{class:"grp-t"},"To Do ("+todo.length+")"),
+    todo.length ? h("ul",{class:"items"}, todo.map(w=>itemRow(w))) : h("div",{class:"nothing"}, list.length ? "Açık iş kalmadı." : "No new work package"));
   const doneG = done.length ? h("details",{class:"grp done-g"}, h("summary",{},"Tamamlananlar ("+done.length+")"), h("ul",{class:"items"}, done.map(w=>itemRow(w)))) : null;
   return h("article",{class:"card"+(lateN?" has-late":"")}, head, todoG, doneG, S.isAdmin ? quickAdd(p.id) : null);
 }
@@ -476,7 +476,7 @@ async function createWp(pid, title, due, sel){
 }
 function quickAdd(pid){
   const sel = new Set();
-  const title = h("input",{type:"text",placeholder:"Yeni iş paketi",maxlength:"140","aria-label":"Yeni iş paketi adı"});
+  const title = h("input",{type:"text",placeholder:"New Work Package",maxlength:"140","aria-label":"New Work Package Name"});
   const due = h("input",{type:"date","aria-label":"Teslim tarihi"});
   const pickWrap = h("div",{hidden:true}, h("div",{class:"sub",style:"margin:0 0 4px;font-size:.8rem"},"Sorumlular"), assigneePicker(sel));
   title.addEventListener("focus", ()=>{ pickWrap.hidden = false; });
